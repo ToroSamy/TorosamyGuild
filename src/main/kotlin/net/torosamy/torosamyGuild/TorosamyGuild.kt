@@ -5,7 +5,6 @@ package net.torosamy.torosamyGuild
 import net.milkbowl.vault.economy.Economy
 import net.torosamy.torosamyCore.utils.MessageUtil
 import net.torosamy.torosamyGuild.api.TorosamyGuildAPI
-import net.torosamy.torosamyGuild.mysql.SqlUtil
 import net.torosamy.torosamyGuild.utils.*
 import org.bukkit.Bukkit
 import org.bukkit.plugin.java.JavaPlugin
@@ -24,7 +23,6 @@ class TorosamyGuild : JavaPlugin() {
         ConfigUtil.initConfig()
         ConfigUtil.reloadConfig()
         PapiUtil.register()
-        SqlUtil.initDatabase()
         TorosamyGuildAPI.loadGuilds()
         SchedulerUtil.registerScheduler()
 

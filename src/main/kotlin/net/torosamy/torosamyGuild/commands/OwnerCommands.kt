@@ -15,7 +15,6 @@ import net.torosamy.torosamyGuild.type.Color
 import net.torosamy.torosamyGuild.utils.ConfigUtil
 import org.bukkit.Bukkit
 import org.bukkit.Statistic
-import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.incendo.cloud.annotations.Argument
 import org.incendo.cloud.annotations.Command
@@ -23,12 +22,10 @@ import org.incendo.cloud.annotations.CommandDescription
 import org.incendo.cloud.annotations.Permission
 
 class OwnerCommands {
-    @Command("guild create <name>", requiredSender = Player::class)
+    @Command("guild create <name>")
     @Permission("torosamyguild.create")
     @CommandDescription("创建公会")
-    fun createGuild(sender: CommandSender, @Argument("name") name: String) {
-        val player = sender as Player
-        
+    fun createGuild(player: Player, @Argument("name") name: String) {
         val alreadyGuild = TorosamyGuildAPI.getGuild(player)
         
         if (alreadyGuild != null) {
@@ -68,12 +65,10 @@ class OwnerCommands {
         player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.createSuccessful.replace("{prefix}", guild.getPrefix())))
     }
 
-    @Command("guild delete", requiredSender = Player::class)
+    @Command("guild delete")
     @Permission("torosamyguild.delete")
     @CommandDescription("解散公会")
-    fun deleteGuild(sender: CommandSender) {
-        val player = sender as Player
-
+    fun deleteGuild(player: Player) {
         val guild = TorosamyGuildAPI.getGuild(player)
 
         if (guild == null) {
@@ -89,21 +84,19 @@ class OwnerCommands {
         val time: Long = (System.currentTimeMillis() - guild.createTime) / 60000
         val duration: Long = ConfigUtil.mainConfig.deleteGuildCooldown - time
         if (duration > 0) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.deleteCooldown.replace("{duration}",duration.toString())))
+            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.deleteCooldown.replace("{duration}",duration.toString())))
             return
         }
-        sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.deleteSuccessful).replace("{prefix}",guild.getPrefix()))
+        player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.deleteSuccessful).replace("{prefix}",guild.getPrefix()))
 
         guild.enabled = false
         TorosamyGuildAPI.deleteGuild(guild)
     }
 
-    @Command("guild accept <player>", requiredSender = Player::class)
+    @Command("guild accept <player>")
     @Permission("torosamyguild.accept")
     @CommandDescription("同意玩家的加入申请")
-    fun acceptApply(sender: CommandSender, @Argument("player") applyPlayer: String) {
-        val player = sender as Player
-        
+    fun acceptApply(player: Player, @Argument("player") applyPlayer: String) {
         if (player.name == applyPlayer) {
             player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.interactionSelfError))
             return
@@ -144,12 +137,10 @@ class OwnerCommands {
         }
     }
 
-    @Command("guild deny <player>", requiredSender = Player::class)
+    @Command("guild deny <player>")
     @Permission("torosamyguild.deny")
     @CommandDescription("拒绝玩家的加入申请")
-    fun denyApply(sender: CommandSender, @Argument("player") applyPlayer: String) {
-        val player = sender as Player
-
+    fun denyApply(player: Player, @Argument("player") applyPlayer: String) {
         if (player.name == applyPlayer) {
             player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.interactionSelfError))
             return
@@ -218,12 +209,10 @@ class OwnerCommands {
         player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.giveGuildSuccessful))
     }
 
-    @Command("guild rename <name>", requiredSender = Player::class)
+    @Command("guild rename <name>")
     @Permission("torosamyguild.rename")
     @CommandDescription("修改公会的名字")
-    fun renameGuild(sender: CommandSender, @Argument("name") name: String) {
-        val player = sender as Player
-        
+    fun renameGuild(player: Player, @Argument("name") name: String) {
         val guild = TorosamyGuildAPI.getGuild(player)
 
         if (guild == null) {
@@ -256,12 +245,10 @@ class OwnerCommands {
         ))
     }
 
-    @Command("guild color <color>", requiredSender = Player::class)
+    @Command("guild color <color>")
     @Permission("torosamyguild.color")
     @CommandDescription("修改公会头衔颜色")
-    fun changeGuildColor(sender: CommandSender, @Argument("color") colorCode: String) {
-        val player = sender as Player
-
+    fun changeGuildColor(player: Player, @Argument("color") colorCode: String) {
         val guild = TorosamyGuildAPI.getGuild(player)
 
         if (guild == null) {
@@ -286,12 +273,10 @@ class OwnerCommands {
     }
 
 
-    @Command("guild kick <player>", requiredSender = Player::class)
+    @Command("guild kick <player>")
     @Permission("torosamyguild.kick")
     @CommandDescription("将玩家踢出公会")
-    fun kickPlayer(sender: CommandSender, @Argument("player") memberName: String) {
-        val player = sender as Player
-
+    fun kickPlayer(player: Player, @Argument("player") memberName: String) {
         if (player.name == memberName) {
             player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.interactionSelfError))
             return
@@ -319,12 +304,10 @@ class OwnerCommands {
     }
 
 
-    @Command("guild check", requiredSender = Player::class)
+    @Command("guild check")
     @Permission("torosamyguild.check")
     @CommandDescription("查看所有想要加入公会的玩家")
-    fun checkApply(sender: CommandSender) {
-        val player = sender as Player
-        
+    fun checkApply(player: Player) {
         val guild = TorosamyGuildAPI.getGuild(player)
 
         if (guild == null) {

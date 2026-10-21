@@ -17,12 +17,10 @@ import org.incendo.cloud.annotations.CommandDescription
 import org.incendo.cloud.annotations.Permission
 
 class PlayerCommands {
-    @Command("guild join <name>", requiredSender = Player::class)
+    @Command("guild join <name>")
     @Permission("torosamyguild.join")
     @CommandDescription("申请加入公会")
-    fun applyJoinGuild(sender: CommandSender, @Argument("name") name: String) {
-        val player = sender as Player
-        
+    fun applyJoinGuild(player: Player, @Argument("name") name: String) {
         val playerGuild = TorosamyGuildAPI.getGuild(player)
         
         if (playerGuild != null) {
@@ -47,12 +45,10 @@ class PlayerCommands {
     }
 
 
-    @Command("guild quit", requiredSender = Player::class)
+    @Command("guild quit")
     @Permission("torosamyguild.quit")
     @CommandDescription("退出公会")
-    fun quitGuild(sender: CommandSender) {
-        val player = sender as Player
-        
+    fun quitGuild(player: Player) {
         val guild = TorosamyGuildAPI.getGuild(player)
         
         if (guild == null) {
@@ -78,16 +74,14 @@ class PlayerCommands {
         }
     }
 
-    @Command("guild donate <amount>", requiredSender = Player::class)
+    @Command("guild donate <amount>")
     @Permission("torosamyguild.donate")
     @CommandDescription("给自己的公会捐赠积分")
-    fun donateScoreDouble(sender: CommandSender, @Argument("amount") amount: Double) {
+    fun donateScoreDouble(player: Player, @Argument("amount") amount: Double) {
         if(amount <= 0) {
             return
         }
         
-        val player = sender as Player
-
         val guild = TorosamyGuildAPI.getGuild(player)
         
         if (guild == null) {
@@ -115,27 +109,25 @@ class PlayerCommands {
         ))
     }
 
-    @Command("guild open <name>", requiredSender = Player::class)
+    @Command("guild open <name>")
     @Permission("torosamyguild.open")
     @CommandDescription("打开公会展示菜单")
-    fun openGuildGUI(sender: CommandSender, @Argument("name") name: String) {
+    fun openGuildGUI(player: Player, @Argument("name") name: String) {
         val guild = TorosamyGuildAPI.getGuild(name)
         
         if (guild == null) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundGuild))
+            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundGuild))
             return
         }
         
-        (sender as Player).openInventory(guild.generateGUI())
+        player.openInventory(guild.generateGUI())
     }
 
 
-    @Command("guild apply", requiredSender = Player::class)
+    @Command("guild apply")
     @Permission("torosamyguild.apply")
     @CommandDescription("显示自己所有的加入申请")
-    fun showAllApply(sender: CommandSender) {
-        val player = sender as Player
-
+    fun showAllApply(player: Player) {
         val guild = TorosamyGuildAPI.getGuild(player)
         
         if (guild != null) {
@@ -145,21 +137,19 @@ class PlayerCommands {
             return
         }
         
-        sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.applyList))
+        player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.applyList))
         
         val guilds = TorosamyGuildAPI.getGuildsApplied(player)
         
         for (it in guilds) {
-            sender.sendMessage(MessageUtil.format(it.getPrefix()))
+            player.sendMessage(MessageUtil.format(it.getPrefix()))
         }
     }
 
-    @Command("guild cancel <name>", requiredSender = Player::class)
+    @Command("guild cancel <name>")
     @Permission("torosamyguild.cancel")
     @CommandDescription("取消加入公会")
-    fun cancelApply(sender: CommandSender, @Argument("name") name: String) {
-        val player = sender as Player
-
+    fun cancelApply(player: Player, @Argument("name") name: String) {
         val playerGuild = TorosamyGuildAPI.getGuild(player)
 
         if (playerGuild != null) {
@@ -188,23 +178,21 @@ class PlayerCommands {
         player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.cancelApplySuccessful.replace("{prefix}", guild.getPrefix())))
     }
     
-    @Command("guild rank", requiredSender = Player::class)
+    @Command("guild rank")
     @Permission("torosamyguild.rank")
     @CommandDescription("显示公会排行榜")
-    fun defaultGuildRank(sender: CommandSender) {
-        guildRank(sender, 1)
+    fun defaultGuildRank(player: Player) {
+        guildRank(player, 1)
     }
     
-    @Command("guild rank <page>", requiredSender = Player::class)
+    @Command("guild rank <page>")
     @Permission("torosamyguild.rank")
     @CommandDescription("显示公会排行榜")
-    fun guildRank(sender: CommandSender, @Argument("page") page: Int) {
-        val player = sender as Player
-
+    fun guildRank(player: Player, @Argument("page") page: Int) {
         val guilds = TorosamyGuildAPI.updateRank()
         
         if (guilds.isEmpty()) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.topUpdating))
+            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.topUpdating))
             return
         }
         val pageSize = ConfigUtil.mainConfig.maxPageShow
@@ -216,14 +204,14 @@ class PlayerCommands {
         val totalPage = TorosamyCoreAPI.getTotalPage(guilds.size, pageSize)
 
         if (page < 1 || page > totalPage || startIndex == -1 || endIndex == -1) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.pageError))
+            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.pageError))
             return
         }
 
         val nextPage = if (page + 1 > totalPage) totalPage else page + 1
 
         ConfigUtil.langConfig.topHeader.forEach { 
-            sender.sendMessage(MessageUtil.format(it
+            player.sendMessage(MessageUtil.format(it
                     .replace("%update_time%", MessageUtil.formatTimestamp(TorosamyGuildAPI.getLastUpdateRankTimestamp()))
                     .replace("%now_page%", page.toString())
                     .replace("%total_page%", totalPage.toString())
@@ -249,7 +237,7 @@ class PlayerCommands {
         }
 
         ConfigUtil.langConfig.topFooter.forEach {
-            sender.sendMessage(MessageUtil.format(it
+            player.sendMessage(MessageUtil.format(it
                     .replace("%update_time%", MessageUtil.formatTimestamp(TorosamyGuildAPI.getLastUpdateRankTimestamp()))
                     .replace("%now_page%", page.toString())
                     .replace("%total_page%", totalPage.toString())

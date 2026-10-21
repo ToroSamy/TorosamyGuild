@@ -10,7 +10,6 @@ import com.bekvon.bukkit.residence.selection.SelectionManager.Direction
 import net.torosamy.torosamyCore.utils.MessageUtil
 import net.torosamy.torosamyGuild.api.TorosamyGuildAPI
 import net.torosamy.torosamyGuild.utils.ConfigUtil
-import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.incendo.cloud.annotations.Argument
 import org.incendo.cloud.annotations.Command
@@ -19,12 +18,10 @@ import org.incendo.cloud.annotations.Permission
 
 
 class ResCommands {
-    @Command("guild res create <name>", requiredSender = Player::class)
+    @Command("guild res create <name>")
     @Permission("torosamyguild.res.create")
     @CommandDescription("创建公会领地")
-    fun createRes(sender: CommandSender, @Argument("name") name: String)  {
-        val player = sender as Player
-
+    fun createRes(player: Player, @Argument("name") name: String)  {
         val guild = TorosamyGuildAPI.getGuild(player)
 
         if (guild == null) {
