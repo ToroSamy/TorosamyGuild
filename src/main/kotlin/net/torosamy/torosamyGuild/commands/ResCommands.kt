@@ -25,18 +25,18 @@ class ResCommands {
         val guild = TorosamyGuildAPI.getGuild(player)
 
         if (guild == null) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundGuild))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.notFoundGuild))
             return
         }
         
         if (!guild.isOwner(player.name)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.isNotGuildOwner))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.isNotGuildOwner))
             return
         }
         
 
         if (guild.hasResidence()) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.alreadyHasRes))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.alreadyHasRes))
             return
         }
         
@@ -45,15 +45,15 @@ class ResCommands {
         if (cuboidArea == null || cuboidArea.lowLocation == null || cuboidArea.highLocation == null ||
             Residence.getInstance().selectionManager.getPlayerLoc1(player) == null ||
             Residence.getInstance().selectionManager.getPlayerLoc2(player) == null) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.resNotSelect));
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.resNotSelect));
             return
         }
             
         
         val cost = cuboidArea.size * ConfigUtil.mainConfig.resCostBlock
 
-        if (guild.score < cost) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.guildScoreNoEnough))
+        if (guild.getScore() < cost) {
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.guildScoreNoEnough))
             return
         }
         
@@ -64,15 +64,14 @@ class ResCommands {
         val residence = ResidenceApi.getResidenceManager().getByName(name)
         
         if (residence == null) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.guildCreateFail));
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.guildCreateFail));
             return
         }
 
-        
-        guild.score -= cost
-        guild.residence = name
+        guild.reduceScore(cost)
+        guild.setResidence(name)
         guild.save()
-        player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.createResSuccessful))
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.createResSuccessful))
     }
     @Command("guild res set <name>")
     @Permission("torosamyguild.res.set")
@@ -81,24 +80,23 @@ class ResCommands {
         val guild = TorosamyGuildAPI.getGuild(player)
 
         if (guild == null || !guild.isOwner(player.name)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.isNotGuildOwner))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.isNotGuildOwner))
             return
         }
         
         val residence = Residence.getInstance().residenceManager.getByName(name)
         
         if (residence == null) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundRes))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.notFoundRes))
             return
         }
 
         if (!residence.isOwner(player)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundRes))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.notFoundRes))
             return
         }
-        
-        guild.residence = name
-        player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.createResSuccessful))
+        guild.setResidence(name)
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.createResSuccessful))
     }
 
     @Command("guild res expand <distance>")
@@ -113,18 +111,18 @@ class ResCommands {
         val guild = TorosamyGuildAPI.getGuild(player)
 
         if (guild == null || !guild.isOwner(player.name)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.isNotGuildOwner))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.isNotGuildOwner))
             return
         }
 
         if (!guild.hasResidence()) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundRes))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.notFoundRes))
             return
         }
 
         val residence: ClaimedResidence? = ResidenceApi.getResidenceManager().getByLoc(player.location)
         if(residence == null) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundRes))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.notFoundRes))
             return
         }
         val area: CuboidArea = residence.mainArea
@@ -147,8 +145,8 @@ class ResCommands {
         ))
         
         
-        if(guild.score < cost) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.guildScoreNoEnough))
+        if(guild.getScore() < cost) {
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.guildScoreNoEnough))
             return
         }
 
@@ -157,7 +155,7 @@ class ResCommands {
         }
 
 
-        guild.score -= cost
-        player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.expandResSuccessful))
+        guild.reduceScore(cost)
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.expandResSuccessful))
     }
 }

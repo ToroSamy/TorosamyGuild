@@ -36,12 +36,9 @@ public class LangConfig implements IConfigManage {
     public String pageError;
     public String cancelApplySuccessful;
     public String topUpdating;
-    public List<String> guildBasicInfo;
     public String clickOpenMenu;
     public List<String> topFooter;
     public List<String> topHeader;
-    public String basicInfoDisplay;
-    public String memberDonation;
     public String loadGuildsMessage;
     public String interactionSelfError;
     public String notFoundRes;
@@ -49,7 +46,6 @@ public class LangConfig implements IConfigManage {
     public String createResSuccessful;
     public String guildScoreNoEnough;
     public String expandResSuccessful;
-    public String noResHolder;
     public String guildCreateFail;
     public String autoRemoveRes;
     public String resNotSelect;

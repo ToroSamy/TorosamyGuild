@@ -3,8 +3,6 @@ package net.torosamy.torosamyGuild.commands
 import net.torosamy.torosamyCore.utils.MessageUtil
 import net.torosamy.torosamyGuild.api.TorosamyGuildAPI
 import net.torosamy.torosamyGuild.utils.ConfigUtil
-import net.torosamy.torosamyGuild.utils.PapiUtil
-import net.torosamy.torosamyGuild.utils.SchedulerUtil
 import org.bukkit.command.CommandSender
 import org.incendo.cloud.annotations.Command
 import org.incendo.cloud.annotations.CommandDescription
@@ -16,10 +14,10 @@ class AdminCommands {
     @CommandDescription("重载TorosamyGuild配置文件")
     fun reloadConfig(sender: CommandSender) {
         ConfigUtil.reloadConfig()
-        PapiUtil.reload()
+
         TorosamyGuildAPI.loadGuilds()
-        SchedulerUtil.registerScheduler()
-        sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.reloadMessage))
+
+        sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.reloadMessage))
     }
 
     @Command("guild save")

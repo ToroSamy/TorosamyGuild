@@ -2,10 +2,6 @@ package net.torosamy.torosamyGuild.commands
 
 
 
-import com.bekvon.bukkit.residence.Residence
-import com.bekvon.bukkit.residence.api.ResidenceApi
-import com.bekvon.bukkit.residence.commands.give
-import net.torosamy.torosamyCore.config.Config
 import net.torosamy.torosamyCore.config.ConfigFile
 import net.torosamy.torosamyCore.utils.MessageUtil
 import net.torosamy.torosamyGuild.TorosamyGuild
@@ -29,17 +25,17 @@ class OwnerCommands {
         val alreadyGuild = TorosamyGuildAPI.getGuild(player)
         
         if (alreadyGuild != null) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.alreadyHasGuild.replace("{prefix}", alreadyGuild.getPrefix())))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.alreadyHasGuild.replace("{prefix}", alreadyGuild.getPrefix())))
             return
         }
         
         if (name.length < ConfigUtil.mainConfig.prefixMinLength) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.prefixTooShort.replace("{name}", name)))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.prefixTooShort.replace("{name}", name)))
             return
         }
         
         if (name.length > ConfigUtil.mainConfig.prefixMaxLength) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.prefixTooLong.replace("{name}", name)))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.prefixTooLong.replace("{name}", name)))
             return
         }
 
@@ -48,10 +44,10 @@ class OwnerCommands {
         val condition = ConfigUtil.mainConfig.createTimeCondition  * 60 * 60
         
         if(second < condition) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.createTimeCondition).replace(
-                "{time}", 
-                ConfigUtil.mainConfig.createTimeCondition.toString()
-            ))
+            val message = ConfigUtil.langConfig.createTimeCondition
+                .replace("{time}", ConfigUtil.mainConfig.createTimeCondition.toString())
+
+            player.sendMessage(MessageUtil.component(message))
             return
         }
         
@@ -59,10 +55,10 @@ class OwnerCommands {
         TorosamyGuildAPI.addGuild(guild)
         
         guild.generateConfig().save(
-            ConfigFile(TorosamyGuild.plugin, "${guild.uuid}.yml", listOf("Guilds")).getFile(false)
+            ConfigFile(TorosamyGuild.plugin, "${guild.getUuid()}.yml", listOf("Guilds")).getFile(false)
         )
         
-        player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.createSuccessful.replace("{prefix}", guild.getPrefix())))
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.createSuccessful.replace("{prefix}", guild.getPrefix())))
     }
 
     @Command("guild delete")
@@ -72,24 +68,24 @@ class OwnerCommands {
         val guild = TorosamyGuildAPI.getGuild(player)
 
         if (guild == null) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundGuild))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.notFoundGuild))
             return
         }
 
         if (!guild.isOwner(player.name)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.isNotGuildOwner))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.isNotGuildOwner))
             return
         }
 
-        val time: Long = (System.currentTimeMillis() - guild.createTime) / 60000
+        val time: Long = (System.currentTimeMillis() - guild.getCreateTime()) / 60000
         val duration: Long = ConfigUtil.mainConfig.deleteGuildCooldown - time
         if (duration > 0) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.deleteCooldown.replace("{duration}",duration.toString())))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.deleteCooldown.replace("{duration}",duration.toString())))
             return
         }
-        player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.deleteSuccessful).replace("{prefix}",guild.getPrefix()))
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.deleteSuccessful.replace("{prefix}",guild.getPrefix())))
 
-        guild.enabled = false
+        guild.setEnabled(false)
         TorosamyGuildAPI.deleteGuild(guild)
     }
 
@@ -98,42 +94,42 @@ class OwnerCommands {
     @CommandDescription("同意玩家的加入申请")
     fun acceptApply(player: Player, @Argument("player") applyPlayer: String) {
         if (player.name == applyPlayer) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.interactionSelfError))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.interactionSelfError))
             return
         }
         
         val guild = TorosamyGuildAPI.getGuild(player)
 
         if (guild == null) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundGuild))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.notFoundGuild))
             return
         }
 
         if (!guild.isOwner(player.name)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.isNotGuildOwner))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.isNotGuildOwner))
             return
         }
         
 
         if (!guild.applied(applyPlayer)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundApply))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.notFoundApply))
             return
         }
 
         TorosamyGuildAPI.clearApply(applyPlayer)
 
         if (!guild.join(applyPlayer)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.alreadyHasGuild.replace("{prefix}",guild.getPrefix())))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.alreadyHasGuild.replace("{prefix}",guild.getPrefix())))
             TorosamyGuildAPI.clearApply(player.name)
 
             return
         }
         
-        player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.acceptApply.replace("{player}",applyPlayer)))
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.acceptApply.replace("{player}",applyPlayer)))
 
         val member = Bukkit.getPlayer(applyPlayer)
         if (member != null && member.isOnline) {
-            member.sendMessage(MessageUtil.format(ConfigUtil.langConfig.acceptApply.replace("{player}",applyPlayer)))
+            member.sendMessage(MessageUtil.component(ConfigUtil.langConfig.acceptApply.replace("{player}",applyPlayer)))
         }
     }
 
@@ -142,35 +138,35 @@ class OwnerCommands {
     @CommandDescription("拒绝玩家的加入申请")
     fun denyApply(player: Player, @Argument("player") applyPlayer: String) {
         if (player.name == applyPlayer) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.interactionSelfError))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.interactionSelfError))
             return
         }
         
         val guild = TorosamyGuildAPI.getGuild(player)
 
         if (guild == null) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundGuild))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.notFoundGuild))
             return
         }
 
         if (!guild.isOwner(player.name)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.isNotGuildOwner))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.isNotGuildOwner))
             return
         }
 
 
         if (!guild.applied(applyPlayer)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundApply))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.notFoundApply))
             return
         }
 
         guild.removeApply(player.name)
         
-        player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.denyApply.replace("{player}",applyPlayer)))
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.denyApply.replace("{player}",applyPlayer)))
 
         val member = Bukkit.getPlayer(applyPlayer)
         if (member != null && member.isOnline) {
-            member.sendMessage(MessageUtil.format(ConfigUtil.langConfig.denyApply.replace("{player}",applyPlayer)))
+            member.sendMessage(MessageUtil.component(ConfigUtil.langConfig.denyApply.replace("{player}",applyPlayer)))
         }
     }
 
@@ -179,34 +175,34 @@ class OwnerCommands {
     @CommandDescription("将公会转让给一名成员")
     fun giveGuild(player: Player, @Argument("player") memberName: String) {
         if (player.name == memberName) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.interactionSelfError))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.interactionSelfError))
             return
         }
         
         val guild = TorosamyGuildAPI.getGuild(player)
 
         if (guild == null) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundGuild))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.notFoundGuild))
             return
         }
 
         if (!guild.isOwner(player.name)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.isNotGuildOwner))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.isNotGuildOwner))
             return
         }
         
         if (!guild.isMember(memberName)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.isNotGuildMember.replace("{player}", memberName)))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.isNotGuildMember.replace("{player}", memberName)))
             return
         }
 
 
         if (!guild.give(player, memberName)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.giveResFail))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.giveResFail))
             return
         }
         
-        player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.giveGuildSuccessful))
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.giveGuildSuccessful))
     }
 
     @Command("guild rename <name>")
@@ -216,30 +212,30 @@ class OwnerCommands {
         val guild = TorosamyGuildAPI.getGuild(player)
 
         if (guild == null) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundGuild))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.notFoundGuild))
             return
         }
 
         if (!guild.isOwner(player.name)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.isNotGuildOwner))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.isNotGuildOwner))
             return
         }
 
         if (name.length < ConfigUtil.mainConfig.prefixMinLength) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.prefixTooShort.replace("{name}", name)))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.prefixTooShort.replace("{name}", name)))
             return
         }
         if (name.length > ConfigUtil.mainConfig.prefixMaxLength) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.prefixTooLong.replace("{name}", name)))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.prefixTooLong.replace("{name}", name)))
             return
         }
         
         val oldPrefix = guild.getPrefix()
         
-        guild.name = name
+        guild.setName(name)
         val newPrefix = guild.getPrefix()
         
-        player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.renameSuccessful
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.renameSuccessful
             .replace("{prefix}", oldPrefix)
             .replace("{new_prefix}", newPrefix)
         ))
@@ -252,24 +248,23 @@ class OwnerCommands {
         val guild = TorosamyGuildAPI.getGuild(player)
 
         if (guild == null) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundGuild))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.notFoundGuild))
             return
         }
 
         if (!guild.isOwner(player.name)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.isNotGuildOwner))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.isNotGuildOwner))
             return
         }
         
         if (colorCode !in enumValues<Color>().map { it.name }) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.colorNotFound))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.colorNotFound))
             return
         }
+
+        guild.setColor(Color.valueOf(colorCode))
         
-        val color = Color.valueOf(colorCode)
-        guild.color = color
-        
-        player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.changeColorSuccessful.replace("{prefix}", guild.getPrefix())))
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.changeColorSuccessful.replace("{prefix}", guild.getPrefix())))
     }
 
 
@@ -278,29 +273,29 @@ class OwnerCommands {
     @CommandDescription("将玩家踢出公会")
     fun kickPlayer(player: Player, @Argument("player") memberName: String) {
         if (player.name == memberName) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.interactionSelfError))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.interactionSelfError))
             return
         }
 
         val guild = TorosamyGuildAPI.getGuild(player)
 
         if (guild == null) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundGuild))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.notFoundGuild))
             return
         }
 
         if (!guild.isOwner(player.name)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.isNotGuildOwner))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.isNotGuildOwner))
             return
         }
 
         if (!guild.isMember(memberName)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.isNotGuildMember.replace("{player}", memberName)))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.isNotGuildMember.replace("{player}", memberName)))
             return
         }
 
         guild.quit(memberName)
-        player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.kickSuccessful.replace("{player}", memberName)))
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.kickSuccessful.replace("{player}", memberName)))
     }
 
 
@@ -311,23 +306,23 @@ class OwnerCommands {
         val guild = TorosamyGuildAPI.getGuild(player)
 
         if (guild == null) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundGuild))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.notFoundGuild))
             return
         }
 
         if (!guild.isOwner(player.name)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.isNotGuildOwner))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.isNotGuildOwner))
             return
         }
         
         val applies = guild.lookApplies()
         
         if (applies.isEmpty()) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.noApplyToShow))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.noApplyToShow))
             return
         }
 
-        player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.applyList))
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.applyList))
         
         applies.forEach { 
             player.sendMessage(" - $it")

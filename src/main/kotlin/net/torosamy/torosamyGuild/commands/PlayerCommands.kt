@@ -1,14 +1,16 @@
 package net.torosamy.torosamyGuild.commands
 
 
+import net.kyori.adventure.text.event.ClickEvent
+import net.kyori.adventure.text.event.HoverEvent
 import net.milkbowl.vault.economy.EconomyResponse
 import net.torosamy.torosamyCore.api.TorosamyCoreAPI
 import net.torosamy.torosamyCore.utils.MessageUtil
 import net.torosamy.torosamyGuild.TorosamyGuild
 import net.torosamy.torosamyGuild.api.TorosamyGuildAPI
 import net.torosamy.torosamyGuild.pojo.Guild
+import net.torosamy.torosamyGuild.pojo.GuildGUI
 import net.torosamy.torosamyGuild.utils.ConfigUtil
-import net.torosamy.torosamyGuild.utils.HoverUtil
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.incendo.cloud.annotations.Argument
@@ -24,24 +26,24 @@ class PlayerCommands {
         val playerGuild = TorosamyGuildAPI.getGuild(player)
         
         if (playerGuild != null) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.alreadyHasGuild.replace("{prefix}", playerGuild.getPrefix())))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.alreadyHasGuild.replace("{prefix}", playerGuild.getPrefix())))
             return
         }
 
         val guild = TorosamyGuildAPI.getGuild(name)
         
         if (guild == null) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundGuild))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.notFoundGuild))
             return
         }
 
         if (guild.applied(player.name)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.applyRepeat))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.applyRepeat))
             return
         }
 
         guild.apply(player.name)
-        player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.applySuccessful.replace("{prefix}", guild.getPrefix())))
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.applySuccessful.replace("{prefix}", guild.getPrefix())))
     }
 
 
@@ -52,12 +54,12 @@ class PlayerCommands {
         val guild = TorosamyGuildAPI.getGuild(player)
         
         if (guild == null) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundGuild))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.notFoundGuild))
             return
         }
 
         if (guild.isOwner(player.name)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.isGuildOwner.replace("{prefix}", guild.getPrefix())))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.isGuildOwner.replace("{prefix}", guild.getPrefix())))
             return
         }
 
@@ -70,7 +72,7 @@ class PlayerCommands {
     @CommandDescription("显示公会使用帮助")
     fun help(sender: CommandSender) {
         ConfigUtil.langConfig.commandHelp.forEach {
-            sender.sendMessage(MessageUtil.format(it)) 
+            sender.sendMessage(MessageUtil.component(it)) 
         }
     }
 
@@ -85,24 +87,24 @@ class PlayerCommands {
         val guild = TorosamyGuildAPI.getGuild(player)
         
         if (guild == null) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundGuild))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.notFoundGuild))
             return
         }
 
         if (TorosamyGuild.economy.getBalance(player) < amount) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.scoreNoEnough))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.scoreNoEnough))
             return
         }
         val response = TorosamyGuild.economy.withdrawPlayer(player, amount)
         
         if (response.type == EconomyResponse.ResponseType.FAILURE) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.scoreNoEnough))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.scoreNoEnough))
             return
         }
 
         guild.donate(player.name, amount)
         
-        player.sendMessage(MessageUtil.format(
+        player.sendMessage(MessageUtil.component(
                 ConfigUtil.langConfig.donateSuccessful
                     .replace("{score}", amount.toString())
                     .replace("{prefix}", guild.getPrefix())
@@ -116,11 +118,11 @@ class PlayerCommands {
         val guild = TorosamyGuildAPI.getGuild(name)
         
         if (guild == null) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundGuild))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.notFoundGuild))
             return
         }
         
-        player.openInventory(guild.generateGUI())
+        player.openInventory(GuildGUI(guild, player).inventory)
     }
 
 
@@ -131,18 +133,18 @@ class PlayerCommands {
         val guild = TorosamyGuildAPI.getGuild(player)
         
         if (guild != null) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.alreadyHasGuild.replace("{prefix}",guild.getPrefix())))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.alreadyHasGuild.replace("{prefix}",guild.getPrefix())))
             TorosamyGuildAPI.clearApply(player.name)
             
             return
         }
         
-        player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.applyList))
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.applyList))
         
         val guilds = TorosamyGuildAPI.getGuildsApplied(player)
         
         for (it in guilds) {
-            player.sendMessage(MessageUtil.format(it.getPrefix()))
+            player.sendMessage(MessageUtil.component(it.getPrefix()))
         }
     }
 
@@ -154,28 +156,28 @@ class PlayerCommands {
 
         if (playerGuild != null) {
             TorosamyGuildAPI.clearApply(player.name)
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.alreadyHasGuild.replace("{prefix}", playerGuild.getPrefix())))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.alreadyHasGuild.replace("{prefix}", playerGuild.getPrefix())))
             return
         }
 
         val guild = TorosamyGuildAPI.getGuild(name)
 
         if (guild == null) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundGuild))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.notFoundGuild))
             return
         }
 
         if (!guild.applied(player.name)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundApply))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.notFoundApply))
             return
         }
 
         if (!guild.removeApply(player.name)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.notFoundApply))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.notFoundApply))
             return
         }
 
-        player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.cancelApplySuccessful.replace("{prefix}", guild.getPrefix())))
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.cancelApplySuccessful.replace("{prefix}", guild.getPrefix())))
     }
     
     @Command("guild rank")
@@ -192,7 +194,7 @@ class PlayerCommands {
         val guilds = TorosamyGuildAPI.updateRank()
         
         if (guilds.isEmpty()) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.topUpdating))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.topUpdating))
             return
         }
         val pageSize = ConfigUtil.mainConfig.maxPageShow
@@ -203,21 +205,21 @@ class PlayerCommands {
 
         val totalPage = TorosamyCoreAPI.getTotalPage(guilds.size, pageSize)
 
-        if (page < 1 || page > totalPage || startIndex == -1 || endIndex == -1) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.pageError))
+        if (page !in 1..totalPage || startIndex == -1 || endIndex == -1) {
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.pageError))
             return
         }
 
         val nextPage = if (page + 1 > totalPage) totalPage else page + 1
 
-        ConfigUtil.langConfig.topHeader.forEach { 
-            player.sendMessage(MessageUtil.format(it
-                    .replace("%update_time%", MessageUtil.formatTimestamp(TorosamyGuildAPI.getLastUpdateRankTimestamp()))
-                    .replace("%now_page%", page.toString())
-                    .replace("%total_page%", totalPage.toString())
-                    .replace("%next_page%", nextPage.toString())
-                )
-            )
+        ConfigUtil.langConfig.topHeader.forEach {
+            val message = it
+                .replace("%update_time%", MessageUtil.pareTimestamp(TorosamyGuildAPI.getLastUpdateRankTimestamp()))
+                .replace("%now_page%", page.toString())
+                .replace("%total_page%", totalPage.toString())
+                .replace("%next_page%", nextPage.toString())
+
+            player.sendMessage(MessageUtil.component(message))
         }
 
         for (i in startIndex until endIndex) {
@@ -226,24 +228,21 @@ class PlayerCommands {
             }
 
             val guild: Guild = guilds[i]
-            
-            val textComponent = HoverUtil.createCommandHover(
-                MessageUtil.format((i + 1).toString() + ". " + guild.getPrefix()),
-                "/guild open " + guild.name,
-                MessageUtil.format(ConfigUtil.langConfig.clickOpenMenu)
-            )
 
-            HoverUtil.sendCommandHover(player, textComponent)
+            val component = MessageUtil.component((i + 1).toString() + ". " + guild.getPrefix())
+                .hoverEvent(HoverEvent.showText(MessageUtil.component(ConfigUtil.langConfig.clickOpenMenu)))
+                .clickEvent(ClickEvent.runCommand("/guild open " + guild.getName()))
+
+            player.sendMessage(component)
         }
 
         ConfigUtil.langConfig.topFooter.forEach {
-            player.sendMessage(MessageUtil.format(it
-                    .replace("%update_time%", MessageUtil.formatTimestamp(TorosamyGuildAPI.getLastUpdateRankTimestamp()))
-                    .replace("%now_page%", page.toString())
-                    .replace("%total_page%", totalPage.toString())
-                    .replace("%next_page%", nextPage.toString())
-                )
-            )
+            val message = it
+                .replace("%update_time%", MessageUtil.pareTimestamp(TorosamyGuildAPI.getLastUpdateRankTimestamp()))
+                .replace("%now_page%", page.toString())
+                .replace("%total_page%", totalPage.toString())
+                .replace("%next_page%", nextPage.toString())
+            player.sendMessage(MessageUtil.component(message))
         }
         
         

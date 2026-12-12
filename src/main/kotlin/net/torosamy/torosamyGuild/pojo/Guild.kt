@@ -28,53 +28,26 @@ class Guild {
     private val donates: HashMap<String, Double> = HashMap()
     private val applies: HashSet<String> = HashSet()
     private val members: HashSet<String> = HashSet()
-    val uuid: String
-    val createTime: Long
-    var holder: GuildGUIHolder
-    var enabled: Boolean
-    var name: String
-    var owner: String
-    var residence: String
-    var color: Color
-    var score: Double
-    
-//    val guildGUI: GuildGUI by lazy { GuildGUI(this) } // TODO
-    public constructor(player: Player, name: String) {
-        this.owner = player.name
-        this.name = name
-        this.color = Color.valueOf(ConfigUtil.mainConfig.defaultGuildConfig.color)
-        this.enabled = true
-        this.uuid = UUID.randomUUID().toString()
-        this.createTime = System.currentTimeMillis()
-        this.residence = ""
-        this.score = 0.0
-        this.holder = GuildGUIHolder(name)
-        this.donates[owner] = 0.0
-    }
-    
-    public fun save() {
-        val file = ConfigFile(TorosamyGuild.plugin, uuid + ".yml", listOf("Guilds")).getFile(false)
-        val config = generateConfig()
-        
-        config.save(file)
-    }
+    private val uuid: String
+    private val createTime: Long
+    private var enabled: Boolean
+    private var name: String
+    private var owner: String
+    private var residence: String
+    private var color: Color
+    private var score: Double
 
-    private constructor(config: ConfigurationSection) {
-        this.enabled = config.getBoolean("enabled", true)
+    constructor(config: ConfigurationSection, enabled: Boolean, name: String, owner: String) {
+        this.enabled = enabled
+        this.name = name
+        this.owner = owner
         this.score = config.getDouble("score", ConfigUtil.mainConfig.defaultGuildConfig.score)
-        this.name = config.getString("name", null)!!
-        this.owner = config.getString("owner", null)!!
         this.residence = config.getString("residence", null) ?: ""
-        
+
         this.members.clear()
         this.members.addAll(config.getStringList("members"))
 
-        val createTime = config.getString("create-time", null)
-        if (createTime == null) {
-            this.createTime = System.currentTimeMillis()
-        }else {
-            this.createTime = createTime.toLong()
-        }
+        this.createTime = config.getLong("create-time", System.currentTimeMillis())
 
         this.color = Color.valueOf(
             config.getString("color", null) ?: ConfigUtil.mainConfig.defaultGuildConfig.color
@@ -83,21 +56,38 @@ class Guild {
         this.uuid = config.getString("uuid", null) ?: UUID.randomUUID().toString()
 
         applies.addAll(config.getStringList("applies"))
-        
+
         config.getStringList("donates").forEach {
             val split = it.split(":")
 
             val name = split[0]
             val score = split[1].toDouble()
-            
+
             if (members.contains(name) || name == owner) {
                 donates[name] = score
             }
-
         }
-        
-        this.holder = GuildGUIHolder(name)
     }
+
+    constructor(player: Player, name: String) {
+        this.owner = player.name
+        this.name = name
+        this.color = Color.valueOf(ConfigUtil.mainConfig.defaultGuildConfig.color)
+        this.enabled = true
+        this.uuid = UUID.randomUUID().toString()
+        this.createTime = System.currentTimeMillis()
+        this.residence = ""
+        this.score = 0.0
+        this.donates[owner] = 0.0
+    }
+    
+    fun save() {
+        val file = ConfigFile(TorosamyGuild.plugin, "$uuid.yml", listOf("Guilds")).getFile(false)
+        val config = generateConfig()
+        
+        config.save(file)
+    }
+
     
     
     fun donate(playerName: String, score: Double): Boolean {
@@ -146,42 +136,7 @@ class Guild {
         return applies.remove(playerName)
     }
     
-    fun generateGUI(): Inventory {
-        val inventory = Bukkit.createInventory(holder, 9, name)
-        
-        val basicInfoItem = ItemStack(Material.valueOf(ConfigUtil.mainConfig.guiBasicInfoItem))
-        val basicInfoMeta = basicInfoItem.itemMeta
 
-        basicInfoMeta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES)
-        basicInfoMeta.attributeModifiers = ImmutableMultimap.of()
-
-        basicInfoMeta.setDisplayName(MessageUtil.format(ConfigUtil.langConfig.basicInfoDisplay))
-
-        basicInfoMeta.lore = ConfigUtil.langConfig.guildBasicInfo.map {
-            MessageUtil.format(TorosamyGuildAPI.setHolder(it, this))
-        }
-
-        basicInfoItem.setItemMeta(basicInfoMeta)
-        inventory.setItem(4, basicInfoItem)
-
-        val memberItem = ItemStack(Material.valueOf(ConfigUtil.mainConfig.memberDonationItem))
-
-        val memberMeta = memberItem.itemMeta
-        memberMeta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES)
-        memberMeta.attributeModifiers = ImmutableMultimap.of()
-        memberMeta.setDisplayName(MessageUtil.format(ConfigUtil.langConfig.memberDonation))
-
-        val list = ArrayList<String>()
-        for (entry in donates) {
-            list.add(MessageUtil.format(" - &6${entry.key}&f: &e${entry.value}"))
-        }
-        memberMeta.lore = list
-
-        memberItem.setItemMeta(memberMeta)
-        inventory.setItem(8, memberItem)
-        
-        return inventory
-    }
     fun autoRemoveRes(): Boolean {
         if (residence.isEmpty()) {
             return false
@@ -200,8 +155,6 @@ class Guild {
         
         clearResidence()
         return true
-//        Residence.getInstance().residenceManager.removeResidence(claimedResidence)
-        
     }
     
     fun give(sender: Player, memberName: String): Boolean {
@@ -229,7 +182,7 @@ class Guild {
         residence = ""
         Bukkit.getOnlinePlayers().forEach{
             if (isMember(it.name) || isOwner(it.name)) {
-                it.sendMessage(MessageUtil.format(ConfigUtil.langConfig.autoRemoveRes))
+                it.sendMessage(MessageUtil.component(ConfigUtil.langConfig.autoRemoveRes))
             }
         }
     }
@@ -338,28 +291,31 @@ class Guild {
 //        
 //        val hours = mean / 60.0 / 60.0
 //        val mins = getPlayTimeVariance(mean) / 3600.0
-        var result = score / 1000
+        val result = score / 1000
 //        if(hours > 1) result *= hours
 //        if(mins > 0.5) result /= mins
 
         return result.toLong()
     }
 
-    companion object {
-        fun generateInstance(config: ConfigurationSection): Guild? {
-            if (!config.getBoolean("enabled", false)) {
-                return null;
-            }
-            
-            if (config.getString("owner", null) == null) {
-                return null;
-            }
-            
-            if (config.getString("name", null) == null) {
-                return null;
-            }
-
-            return Guild(config)
+    fun getDonates(): Map<String, Double> = donates.toMap()
+    fun getUuid(): String = uuid
+    fun getCreateTime(): Long = createTime
+    fun getEnabled(): Boolean = enabled
+    fun setEnabled(enabled: Boolean){this.enabled = enabled}
+    fun getName(): String = name
+    fun setName(name: String) { this.name = name }
+    fun getOwner(): String = owner
+    fun getResidence(): String = residence
+    fun setResidence(residence: String) { this.residence = residence }
+    fun getColor(): Color = color
+    fun setColor(color: Color) { this.color = color }
+    fun getScore(): Double= score
+    fun reduceScore(score: Double): Boolean {
+        if (score > this.score) {
+            return false
         }
+        this.score -= score
+        return true
     }
 }

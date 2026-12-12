@@ -214,9 +214,6 @@ expand-res-successful: "&b[服务器娘]&a成功拓展公会领地"
 ```
 
 
-## Contact Author
-- qq: 1364596766
-- website: https://www.torosamy.net
 
 ## License
 

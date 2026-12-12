@@ -24,21 +24,50 @@ class TorosamyGuildHolder : PlaceholderExpansion() {
     override fun onRequest(player: OfflinePlayer?, params: String): String? {
         if ("prefix" == params) {
             val guild = TorosamyGuildAPI.getGuild((player as Player))
-            if (guild != null) {
-                return guild.getPrefix()
-            }
-            return TorosamyGuildAPI.getDefaultPrefix()
+                ?: return TorosamyGuildAPI.getDefaultPrefix()
+
+            return guild.getPrefix()
         }
         
         if ("name" == params) {
             val guild = TorosamyGuildAPI.getGuild((player as Player))
-            
-            if (guild != null) {
-                return guild.name
-            }
-            return ConfigUtil.mainConfig.noGuildHolder
+                ?: return ConfigUtil.mainConfig.noGuildHolder
+
+            return guild.getName()
         }
-        
+
+        val split = params.split("_")
+        if (split.size != 2) {
+            return null
+        }
+        val guild = TorosamyGuildAPI.getGuild(split[0]) ?: return null
+
+        if ("prefix" == split[1]) {
+            return guild.getPrefix()
+        }
+        if ("owner" == split[1]) {
+            return guild.getOwner()
+        }
+        if ("uuid" == split[1]) {
+            return guild.getUuid()
+        }
+        if ("residence" == split[1]) {
+            return guild.getResidence()
+        }
+        if ("score" == split[1]) {
+            return guild.getScore().toString()
+        }
+        if ("color" == split[1]) {
+            return guild.getColor().color
+        }
+        if ("create-time" == split[1]) {
+            return guild.getCreateTime().toString()
+        }
+        if ("level" == split[1]) {
+            return guild.getLevel().toString()
+        }
+
+
         return null
     }
 
