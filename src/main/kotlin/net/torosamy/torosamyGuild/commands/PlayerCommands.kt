@@ -26,7 +26,7 @@ class PlayerCommands {
         val playerGuild = TorosamyGuildAPI.getGuild(player)
         
         if (playerGuild != null) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.alreadyHasGuild.replace("{prefix}", playerGuild.getPrefix())))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.alreadyHasGuild.replace("%guild_prefix%", playerGuild.getPrefix())))
             return
         }
 
@@ -43,7 +43,7 @@ class PlayerCommands {
         }
 
         guild.apply(player.name)
-        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.applySuccessful.replace("{prefix}", guild.getPrefix())))
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.applySuccessful.replace("%guild_prefix%", guild.getPrefix())))
     }
 
 
@@ -59,7 +59,7 @@ class PlayerCommands {
         }
 
         if (guild.isOwner(player.name)) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.isGuildOwner.replace("{prefix}", guild.getPrefix())))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.isGuildOwner.replace("%guild_prefix%", guild.getPrefix())))
             return
         }
 
@@ -106,8 +106,8 @@ class PlayerCommands {
         
         player.sendMessage(MessageUtil.component(
                 ConfigUtil.langConfig.donateSuccessful
-                    .replace("{score}", amount.toString())
-                    .replace("{prefix}", guild.getPrefix())
+                    .replace("%score%", amount.toString())
+                    .replace("%guild_prefix%", guild.getPrefix())
         ))
     }
 
@@ -133,7 +133,7 @@ class PlayerCommands {
         val guild = TorosamyGuildAPI.getGuild(player)
         
         if (guild != null) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.alreadyHasGuild.replace("{prefix}",guild.getPrefix())))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.alreadyHasGuild.replace("%guild_prefix%",guild.getPrefix())))
             TorosamyGuildAPI.clearApply(player.name)
             
             return
@@ -156,7 +156,7 @@ class PlayerCommands {
 
         if (playerGuild != null) {
             TorosamyGuildAPI.clearApply(player.name)
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.alreadyHasGuild.replace("{prefix}", playerGuild.getPrefix())))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.alreadyHasGuild.replace("%guild_prefix%", playerGuild.getPrefix())))
             return
         }
 
@@ -177,7 +177,7 @@ class PlayerCommands {
             return
         }
 
-        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.cancelApplySuccessful.replace("{prefix}", guild.getPrefix())))
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.cancelApplySuccessful.replace("%guild_prefix%", guild.getPrefix())))
     }
     
     @Command("guild rank")

@@ -25,17 +25,17 @@ class OwnerCommands {
         val alreadyGuild = TorosamyGuildAPI.getGuild(player)
         
         if (alreadyGuild != null) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.alreadyHasGuild.replace("{prefix}", alreadyGuild.getPrefix())))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.alreadyHasGuild.replace("%guild_prefix%", alreadyGuild.getPrefix())))
             return
         }
         
         if (name.length < ConfigUtil.mainConfig.prefixMinLength) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.prefixTooShort.replace("{name}", name)))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.prefixTooShort.replace("%guild_name%", name)))
             return
         }
         
         if (name.length > ConfigUtil.mainConfig.prefixMaxLength) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.prefixTooLong.replace("{name}", name)))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.prefixTooLong.replace("%guild_name%", name)))
             return
         }
 
@@ -45,7 +45,7 @@ class OwnerCommands {
         
         if(second < condition) {
             val message = ConfigUtil.langConfig.createTimeCondition
-                .replace("{time}", ConfigUtil.mainConfig.createTimeCondition.toString())
+                .replace("%time%", ConfigUtil.mainConfig.createTimeCondition.toString())
 
             player.sendMessage(MessageUtil.component(message))
             return
@@ -58,7 +58,7 @@ class OwnerCommands {
             ConfigFile(TorosamyGuild.plugin, "${guild.getUuid()}.yml", listOf("Guilds")).getFile(false)
         )
         
-        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.createSuccessful.replace("{prefix}", guild.getPrefix())))
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.createSuccessful.replace("%guild_prefix%", guild.getPrefix())))
     }
 
     @Command("guild delete")
@@ -80,10 +80,10 @@ class OwnerCommands {
         val time: Long = (System.currentTimeMillis() - guild.getCreateTime()) / 60000
         val duration: Long = ConfigUtil.mainConfig.deleteGuildCooldown - time
         if (duration > 0) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.deleteCooldown.replace("{duration}",duration.toString())))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.deleteCooldown.replace("%duration%",duration.toString())))
             return
         }
-        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.deleteSuccessful.replace("{prefix}",guild.getPrefix())))
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.deleteSuccessful.replace("%guild_prefix%",guild.getPrefix())))
 
         guild.setEnabled(false)
         TorosamyGuildAPI.deleteGuild(guild)
@@ -119,17 +119,17 @@ class OwnerCommands {
         TorosamyGuildAPI.clearApply(applyPlayer)
 
         if (!guild.join(applyPlayer)) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.alreadyHasGuild.replace("{prefix}",guild.getPrefix())))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.alreadyHasGuild.replace("%guild_prefix%",guild.getPrefix())))
             TorosamyGuildAPI.clearApply(player.name)
 
             return
         }
         
-        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.acceptApply.replace("{player}",applyPlayer)))
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.acceptApply.replace("%player_name%",applyPlayer)))
 
         val member = Bukkit.getPlayer(applyPlayer)
         if (member != null && member.isOnline) {
-            member.sendMessage(MessageUtil.component(ConfigUtil.langConfig.acceptApply.replace("{player}",applyPlayer)))
+            member.sendMessage(MessageUtil.component(ConfigUtil.langConfig.acceptApply.replace("%player_name%",applyPlayer)))
         }
     }
 
@@ -162,11 +162,11 @@ class OwnerCommands {
 
         guild.removeApply(player.name)
         
-        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.denyApply.replace("{player}",applyPlayer)))
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.denyApply.replace("%player_name%",applyPlayer)))
 
         val member = Bukkit.getPlayer(applyPlayer)
         if (member != null && member.isOnline) {
-            member.sendMessage(MessageUtil.component(ConfigUtil.langConfig.denyApply.replace("{player}",applyPlayer)))
+            member.sendMessage(MessageUtil.component(ConfigUtil.langConfig.denyApply.replace("%player_name%",applyPlayer)))
         }
     }
 
@@ -192,7 +192,7 @@ class OwnerCommands {
         }
         
         if (!guild.isMember(memberName)) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.isNotGuildMember.replace("{player}", memberName)))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.isNotGuildMember.replace("%player_name%", memberName)))
             return
         }
 
@@ -222,11 +222,11 @@ class OwnerCommands {
         }
 
         if (name.length < ConfigUtil.mainConfig.prefixMinLength) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.prefixTooShort.replace("{name}", name)))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.prefixTooShort.replace("%guild_name%", name)))
             return
         }
         if (name.length > ConfigUtil.mainConfig.prefixMaxLength) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.prefixTooLong.replace("{name}", name)))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.prefixTooLong.replace("%guild_name%", name)))
             return
         }
         
@@ -236,8 +236,8 @@ class OwnerCommands {
         val newPrefix = guild.getPrefix()
         
         player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.renameSuccessful
-            .replace("{prefix}", oldPrefix)
-            .replace("{new_prefix}", newPrefix)
+            .replace("%guild_prefix%", oldPrefix)
+            .replace("%new_prefix%", newPrefix)
         ))
     }
 
@@ -264,7 +264,7 @@ class OwnerCommands {
 
         guild.setColor(Color.valueOf(colorCode))
         
-        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.changeColorSuccessful.replace("{prefix}", guild.getPrefix())))
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.changeColorSuccessful.replace("%guild_prefix%", guild.getPrefix())))
     }
 
 
@@ -290,12 +290,12 @@ class OwnerCommands {
         }
 
         if (!guild.isMember(memberName)) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.isNotGuildMember.replace("{player}", memberName)))
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.isNotGuildMember.replace("%player_name%", memberName)))
             return
         }
 
         guild.quit(memberName)
-        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.kickSuccessful.replace("{player}", memberName)))
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.kickSuccessful.replace("%player_name%", memberName)))
     }
 
 
