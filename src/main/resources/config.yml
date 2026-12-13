@@ -40,9 +40,10 @@ gui-basic-info:
   menu-option:
     slot: 4
     leftScript:
-      - '[player] res tp %guild_GuildName_residence%'
-      - '[message] %guild_GuildName_residence%'
-
+      - "[string_compare|teleport] [contains] %guild_GuildName_residence% 暂无领地"
+    denyScript:
+      teleport:
+        - '[player] res tp %guild_GuildName_residence%'
 gui-member-donation:
   item:
     material: BEACON

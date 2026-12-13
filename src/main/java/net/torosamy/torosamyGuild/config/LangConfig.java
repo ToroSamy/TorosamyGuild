@@ -33,7 +33,6 @@ public class LangConfig implements IConfigManage {
     public String applyList;
     public String scoreNoEnough;
     public String donateSuccessful;
-    public String pageError;
     public String cancelApplySuccessful;
     public String topUpdating;
     public String clickOpenMenu;
@@ -52,4 +51,5 @@ public class LangConfig implements IConfigManage {
     public String giveResFail;
 
     public String expandRemind;
+    public String noResHolder;
 }

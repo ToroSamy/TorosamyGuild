@@ -9,7 +9,6 @@ delete-successful: '&b[服务器娘]&a公会 &e%guild_prefix% &a被您成功解�
 not-found-guild: '&b[服务器娘]&c尚未查询到相应的公会'
 apply-repeat: '&b[服务器娘]&c请勿重复申请加入公会'
 apply-successful: '&b[服务器娘]&a成功向公会 &e%guild_prefix% &a提交加入申请'
-amount-error: "&b[服务器娘]&c您输入的数量有问题"
 not-found-apply: '&b[服务器娘]&c尚未查询到相应的申请'
 accept-apply: '&b[服务器娘]&a已同意玩家 &e%player_name% &a加入公会'
 deny-apply: '&b[服务器娘]&c已拒绝玩家 &e%player_name% &c加入公会'

@@ -52,7 +52,10 @@ class TorosamyGuildHolder : PlaceholderExpansion() {
             return guild.getUuid()
         }
         if ("residence" == split[1]) {
-            return guild.getResidence()
+            if (guild.getResidence() == "") {
+                return ConfigUtil.langConfig.noResHolder;
+            }
+            return guild.getResidence();
         }
         if ("score" == split[1]) {
             return guild.getScore().toString()
