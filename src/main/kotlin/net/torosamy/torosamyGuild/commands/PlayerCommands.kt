@@ -206,7 +206,7 @@ class PlayerCommands {
         val totalPage = TorosamyCoreAPI.getTotalPage(guilds.size, pageSize)
 
         if (page !in 1..totalPage || startIndex == -1 || endIndex == -1) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.pageError))
+            player.sendMessage(MessageUtil.component(MessageUtil.invalidPage()))
             return
         }
 

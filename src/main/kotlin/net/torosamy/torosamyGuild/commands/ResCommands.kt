@@ -104,7 +104,7 @@ class ResCommands {
     @CommandDescription("扩展公会")
     fun expandRes(player: Player, @Argument("distance") distance: Int)  {
         if (distance <= 0) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError))
+            player.sendMessage(MessageUtil.component(MessageUtil.invalidAmount()))
             return
         }
         

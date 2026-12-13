@@ -40,7 +40,7 @@ public class LangConfig implements IConfigManage {
     public List<String> topFooter;
     public List<String> topHeader;
     public String loadGuildsMessage;
-    public String interactionSelfError;
+
     public String notFoundRes;
     public String alreadyHasRes;
     public String createResSuccessful;
@@ -50,6 +50,6 @@ public class LangConfig implements IConfigManage {
     public String autoRemoveRes;
     public String resNotSelect;
     public String giveResFail;
-    public String amountError;
+
     public String expandRemind;
 }

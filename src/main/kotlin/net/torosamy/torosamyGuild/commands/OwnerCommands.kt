@@ -94,7 +94,7 @@ class OwnerCommands {
     @CommandDescription("同意玩家的加入申请")
     fun acceptApply(player: Player, @Argument("player") applyPlayer: String) {
         if (player.name == applyPlayer) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.interactionSelfError))
+            player.sendMessage(MessageUtil.component(MessageUtil.invalidTarget()))
             return
         }
         
@@ -138,7 +138,7 @@ class OwnerCommands {
     @CommandDescription("拒绝玩家的加入申请")
     fun denyApply(player: Player, @Argument("player") applyPlayer: String) {
         if (player.name == applyPlayer) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.interactionSelfError))
+            player.sendMessage(MessageUtil.component(MessageUtil.invalidTarget()))
             return
         }
         
@@ -175,7 +175,7 @@ class OwnerCommands {
     @CommandDescription("将公会转让给一名成员")
     fun giveGuild(player: Player, @Argument("player") memberName: String) {
         if (player.name == memberName) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.interactionSelfError))
+            player.sendMessage(MessageUtil.component(MessageUtil.invalidTarget()))
             return
         }
         
@@ -273,7 +273,7 @@ class OwnerCommands {
     @CommandDescription("将玩家踢出公会")
     fun kickPlayer(player: Player, @Argument("player") memberName: String) {
         if (player.name == memberName) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.interactionSelfError))
+            player.sendMessage(MessageUtil.component(MessageUtil.invalidTarget()))
             return
         }
 
