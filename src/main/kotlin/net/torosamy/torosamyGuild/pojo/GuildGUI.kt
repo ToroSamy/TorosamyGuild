@@ -56,7 +56,11 @@ class GuildGUI : MenuHolder {
             it.replace("GuildName", guild.getName())
         }
 
-        TorosamyCoreAPI.runScripts(viewer, scripts, option.denyScript, option.holder)
+        val deny = option.denyScript.mapValues { (_, valueList) ->
+            valueList.map { it.replace("GuildName", guild.getName()) }
+        }
+
+        TorosamyCoreAPI.runScripts(viewer, scripts, deny, option.holder)
         return true
     }
 
